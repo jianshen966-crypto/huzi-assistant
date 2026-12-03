@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#5EC5B0" media="(prefers-color-scheme: light)" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="护资小助手" />
+  <meta name="application-name" content="护资小助手" />
+  <meta name="description" content="护理知识大全、护理评估与宣教、职业考试（护士资格证/护师/主管护师）一体化学习工具" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+  <link rel="apple-touch-icon" sizes="167x167" href="icon-167.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="icon-152.png" />
+  <link rel="apple-touch-icon" sizes="120x120" href="icon-120.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="mask-icon" href="icon.svg" color="#5EC5B0" />
+  <title>护资小助手 · 护理学习 & 临床宣教工具</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- 主区 -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="topbar-brand" id="brandLogo"></div>
+          <div>
+            <h1 id="pageTitle">首页</h1>
+            <div class="crumb" id="pageCrumb">欢迎使用护资小助手</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="level-select" id="levelSelect" title="选择你的待考职称，将联动知识点推送、每日刷题与模拟考试">
+            <span class="ls-ic" id="lsIc"></span>
+            <select id="levelSel" class="ls-sel" aria-label="待考职称">
+              <option value="护士资格证">护士资格证</option>
+              <option value="护师">护师</option>
+              <option value="主管护师">主管护师</option>
+            </select>
+          </div>
+          <div class="key-pill" id="keyPill"><span class="dot"></span><span id="keyText">未配置 AI Key</span></div>
+          <button class="icon-btn" id="btnShare" title="分享 / 发送给朋友" aria-label="分享"></button>
+          <button class="icon-btn" id="btnSettings" title="AI 设置" aria-label="设置"></button>
+        </div>
+      </header>
+
+      <main class="content" id="content">
+        <!-- 各视图由 JS 注入 -->
+        <section class="view active" id="view-home"></section>
+        <section class="view" id="view-knowledge"></section>
+        <section class="view" id="view-assessment"></section>
+        <section class="view" id="view-exam"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 底部主导航：三大板块 -->
+  <nav class="bottom-tab" id="bottomTab">
+    <button class="btab" data-view="home"><span class="bi" id="btHome"></span><span class="bt">首页</span></button>
+    <button class="btab" data-view="knowledge"><span class="bi" id="btKnowledge"></span><span class="bt">知识大全</span></button>
+    <button class="btab" data-view="assessment"><span class="bi" id="btAssess"></span><span class="bt">护理评估</span></button>
+    <button class="btab" data-view="exam"><span class="bi" id="btExam"></span><span class="bt">职业考试</span></button>
+  </nav>
+
+  <!-- 疾病详情弹层 -->
+  <div class="modal-mask" id="modalMask">
+    <div class="modal" id="modalBox"></div>
+  </div>
+
+  <!-- 设置弹窗 -->
+  <div class="modal-mask" id="setMask">
+    <div class="modal" id="setBox" style="max-width:480px"></div>
+  </div>
+
+  <!-- AI 浮动助手 -->
+  <button class="ai-fab" id="aiFab" title="AI 护理助手"></button>
+  <div class="ai-panel" id="aiPanel">
+    <div class="ai-head">
+      <span id="aiHeadIcon"></span>
+      <div>
+        <div class="t">AI 护理助手</div>
+        <div class="s">支持智谱 / DeepSeek / OpenAI 兼容模型</div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:6px">
+        <button class="icon-btn" id="aiClear" title="清空对话" aria-label="清空对话" style="background:rgba(255,255,255,.18);border:none;color:#fff"></button>
+        <button class="close icon-btn" id="aiClose" title="关闭" aria-label="关闭" style="background:rgba(255,255,255,.18);border:none;color:#fff"></button>
+      </div>
+    </div>
+    <div class="ai-msgs" id="aiMsgs"></div>
+    <div class="ai-suggest" id="aiSuggest"></div>
+    <div class="ai-input">
+      <textarea id="aiText" placeholder="输入护理问题，回车发送…"></textarea>
+      <button class="ai-send" id="aiSend"></button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- 安装到主屏幕提示条（仅支持浏览器安装时显示） -->
+  <div class="install-banner" id="installBanner" role="dialog" aria-hidden="true" aria-label="添加到主屏幕">
+    <span class="install-ic" id="installIc"></span>
+    <div class="install-body">
+      <div class="install-title">添加到主屏幕，随时打开</div>
+      <div class="install-tip" id="installTip">像 App 一样使用，支持离线学习</div>
+    </div>
+    <button class="install-btn" id="installBtn">添加</button>
+    <button class="install-close" id="installClose" aria-label="关闭">×</button>
+  </div>
+
+  <!-- 依赖：html2pdf（PDF 导出） -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- 本地脚本（顺序：图标 → 数据 → AI → 主程序） -->
+  <script src="js/icons.js"></script>
+  <script src="js/question-bank.js"></script>
+  <script src="js/bank-6000.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
